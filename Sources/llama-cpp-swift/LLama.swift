@@ -19,9 +19,10 @@ public actor LLama {
     // Initialize sampling
     let sparams = llama_sampler_chain_default_params()
     self.sampling = llama_sampler_chain_init(sparams)
-    llama_sampler_chain_add(self.sampling, llama_sampler_init_temp(0.8))
-    llama_sampler_chain_add(self.sampling, llama_sampler_init_softmax())
-    llama_sampler_chain_add(self.sampling, llama_sampler_init_dist(1234))
+      llama_sampler_chain_add(self.sampling, llama_sampler_init_top_k(40));
+      llama_sampler_chain_add(self.sampling, llama_sampler_init_top_p(0.9, 1));
+      llama_sampler_chain_add(self.sampling, llama_sampler_init_temp (0.4));
+      llama_sampler_chain_add(self.sampling, llama_sampler_init_dist (1234));
   }
 
   deinit {
@@ -197,7 +198,7 @@ public actor LLama {
     var newTokenID: llama_token = 0
     newTokenID = llama_sampler_sample(sampling, model.context, batch.n_tokens - 1)
 
-    if llama_token_is_eog(model.model, newTokenID) || nCur == nLen {
+    if llama_vocab_is_eog(model.model, newTokenID) || nCur == nLen {
       isDone = true
       let newTokenStr = String(
         decoding: Data(temporaryInvalidCChars.map { UInt8(bitPattern: $0) }), as: UTF8.self)
