@@ -16,7 +16,7 @@ public final class Model {
       logger.debug("Running on simulator, force use n_gpu_layers = 0")
     #endif
 
-    guard let model = llama_load_model_from_file(modelPath, modelParams) else {
+    guard let model = llama_model_load_from_file(modelPath, modelParams) else {
       llama_backend_free()
       throw InitializationError(message: "Failed to load model", code: .failedToLoadModel)
     }
@@ -31,8 +31,8 @@ public final class Model {
     ctxParams.n_threads = Int32(nThreads)
     ctxParams.n_threads_batch = Int32(nThreads)
 
-    guard let context = llama_new_context_with_model(model, ctxParams) else {
-      llama_free_model(model)
+    guard let context = llama_init_from_model(model, ctxParams) else {
+      llama_model_free(model)
       llama_backend_free()
       throw InitializationError(
         message: "Failed to initialize context", code: .failedToInitializeContext)
@@ -42,7 +42,7 @@ public final class Model {
 
   deinit {
     llama_free(context)
-    llama_free_model(model)
+    llama_model_free(model)
     llama_backend_free()
   }
 }
